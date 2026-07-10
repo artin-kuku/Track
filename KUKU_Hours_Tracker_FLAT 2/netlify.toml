@@ -1,0 +1,9 @@
+# Everything is at the repo root — no wrapper folder.
+# These settings make the dashboard directory fields irrelevant.
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"

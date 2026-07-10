@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KUKU · Hours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--jade:#17482D;--white:#FFFFFF;--isabelline:#DDD3D2;--mustard:#E9AB0F;--guava:#CD5647;
+--paper:#FBF9F6;--line:#E4DACE;--cream:#FBF7F0;--grey:#6b6b6b;--hl:#FEF6DC}
+*{box-sizing:border-box}
+body{margin:0;font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--jade);font-size:15px;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:28px 18px 80px}
+h1{font-family:'Dela Gothic One';font-weight:400;font-size:26px;margin:0}
+.kicker{font-family:'Dela Gothic One';color:var(--guava);font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.sub{color:var(--grey);font-size:13px;margin-top:2px}
+.topbar{border-bottom:3px solid var(--jade);padding-bottom:14px;margin-bottom:18px}
+.banner{display:none;background:#FDECEA;border:1px solid #E8B4AD;border-left:8px solid var(--guava);border-radius:8px;padding:12px 16px;font-size:13.5px;margin:14px 0}
+.banner.show{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin:14px 0}
+.card h2{font-family:'Dela Gothic One';font-weight:400;font-size:15px;color:var(--guava);margin:0 0 12px}
+.grid{display:grid;gap:10px}
+.g5{grid-template-columns:repeat(5,1fr)}
+@media(max-width:720px){.g5{grid-template-columns:1fr 1fr}}
+label{font-size:11.5px;font-weight:700;color:var(--grey);display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;font-family:'DM Sans';font-size:14px;color:var(--jade);background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--mustard);border-color:var(--mustard)}
+button{font-family:'DM Sans';font-weight:700;font-size:14px;border:0;border-radius:8px;padding:10px 18px;cursor:pointer}
+.btn-jade{background:var(--jade);color:#fff}.btn-jade:hover{background:#0f3520}
+.btn-ghost{background:transparent;color:var(--jade);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:var(--jade)}
+.btn-pay{background:var(--mustard);color:#3b2c00}.btn-pay:hover{filter:brightness(.95)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:720px){.summary{grid-template-columns:1fr 1fr}}
+.stat{background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat .lbl{font-size:11px;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.4px}
+.stat .val{font-family:'Dela Gothic One';font-size:21px;margin-top:2px}
+.stat .det{font-size:11.5px;color:var(--grey);margin-top:2px}
+.stat.owed{background:#FDECEA;border-color:#E8B4AD}
+.stat.owed .val{color:var(--guava)}
+.stat.paid{background:#E8F3EC;border-color:#BFE0CC}
+.stat.paid .val{color:var(--jade)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:var(--jade);color:#fff;text-align:left;padding:8px 10px;font-size:12px}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+tr:nth-child(even) td{background:var(--cream)}
+.pill{font-size:11px;font-weight:700;border-radius:20px;padding:2px 9px;display:inline-block}
+.pill.SEDA{background:#E3EFEA;color:var(--jade)}
+.pill.Foodie{background:var(--hl);color:#7a5c00}
+.pill.Festival{background:#FBEDEA;color:var(--guava)}
+.paytag{font-size:11px;font-weight:700;border-radius:20px;padding:3px 10px;cursor:pointer;border:1.5px solid transparent;white-space:nowrap;user-select:none}
+.paytag.unpaid{background:#FDECEA;color:var(--guava);border-color:#E8B4AD}
+.paytag.ispaid{background:#E8F3EC;color:var(--jade);border-color:#BFE0CC}
+.paytag:hover{filter:brightness(.97)}
+.muted{color:var(--grey);font-size:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.right{margin-left:auto}
+#pinGate{position:fixed;inset:0;background:var(--paper);display:none;align-items:center;justify-content:center;z-index:50}
+#pinGate.show{display:flex}
+#pinGate .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px;max-width:340px;text-align:center}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--jade);color:#fff;border-radius:8px;padding:10px 18px;font-size:13.5px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="pinGate"><div class="box">
+  <div class="kicker">KUKU · Hours</div>
+  <h1 style="font-size:20px;margin:8px 0 14px">Enter PIN</h1>
+  <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN" style="text-align:center;font-size:18px">
+  <button class="btn-jade" style="margin-top:12px;width:100%" onclick="submitPin()">Unlock</button>
+  <div id="pinErr" class="muted" style="color:var(--guava);margin-top:8px;display:none">Wrong PIN — try again</div>
+</div></div>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="kicker">KUKU × SEDA</div>
+    <h1>Hours Tracker</h1>
+    <div class="sub">Shared log for Sahar &amp; Artin · data lives on this site (Netlify Blobs)</div>
+  </div>
+
+  <div id="offline" class="banner">
+    <strong>Can't reach the storage backend.</strong> This page needs to be deployed on Netlify (with its functions) for shared saving to work. See the README.
+  </div>
+
+  <!-- PAYROLL SUMMARY (Sahar) -->
+  <div class="card" style="border-color:#E8B4AD">
+    <div class="row" style="margin-bottom:10px">
+      <h2 style="margin:0;color:var(--jade)">Sahar — payroll</h2>
+      <span class="right muted">Paid every 2 weeks · $20/hr</span>
+    </div>
+    <div class="summary" id="paySummary"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn-pay" onclick="markAllPaid()">Mark all unpaid as paid</button>
+      <span class="muted" id="payHint"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Log hours</h2>
+    <div class="grid g5">
+      <div><label>Date</label><input type="date" id="fDate"></div>
+      <div><label>Who</label><select id="fPerson"><option>Sahar</option><option>Artin</option></select></div>
+      <div><label>Stream</label><select id="fStream">
+        <option>SEDA</option><option>Foodie</option><option>Festival</option></select></div>
+      <div><label>Hours</label><input type="number" id="fHours" min="0.25" step="0.25" placeholder="e.g. 2.5"></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn-jade" style="width:100%" onclick="addEntry()">Add</button></div>
+    </div>
+    <div style="margin-top:10px"><label>What you worked on (optional)</label>
+      <input id="fNote" placeholder="e.g. Vendor outreach — 6 DMs sent, 2 replies"></div>
+  </div>
+
+  <div class="card">
+    <h2>This week</h2>
+    <div class="summary" id="weekSummary"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn-ghost btn-sm" onclick="copyWeekly()">Copy weekly summary</button>
+      <span class="muted">Mon–Sun, for texting Artin</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <h2 style="margin:0">Entries</h2>
+      <select id="filterPerson" class="right" style="width:auto" onchange="render()"><option value="">Everyone</option><option>Sahar</option><option>Artin</option></select>
+      <select id="filterStream" style="width:auto" onchange="render()"><option value="">All streams</option><option>SEDA</option><option>Foodie</option><option>Festival</option></select>
+      <select id="filterPaid" style="width:auto" onchange="render()"><option value="">Paid + unpaid</option><option value="unpaid">Unpaid only</option><option value="paid">Paid only</option></select>
+      <button class="btn-ghost btn-sm" onclick="exportCSV()">Export CSV</button>
+    </div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Date</th><th>Who</th><th>Stream</th><th>Hours</th><th>$</th><th>Status</th><th>Note</th><th></th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <div id="empty" class="muted" style="padding:14px 4px;display:none">No entries yet — log the first one above.</div>
+  </div>
+
+  <div class="muted" style="margin-top:6px">All hours bill at $20/hr (SEDA, Foodie, and Festival under Package A). Festival commission is separate — calculated per event in the Festival Sourcing Tracker. Tap a status pill to toggle a single entry; use "Mark all unpaid as paid" after each payroll run.</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let ENTRIES=[], PIN=null, editingId=null;
+const RATE=20;
+
+const $=id=>document.getElementById(id);
+const api=async (path,opts={})=>{
+  const headers={"content-type":"application/json"};
+  if(PIN) headers["x-app-pin"]=PIN;
+  const res=await fetch(path,{...opts,headers});
+  if(res.status===401){showPin(true);throw new Error("unauthorized");}
+  if(!res.ok) throw new Error("api "+res.status);
+  return res.json();
+};
+const todayLA=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles"}).format(new Date());
+const fmt$=n=>"$"+(Math.round(n*100)/100).toLocaleString();
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+// All hours billable at flat rate (Package A).
+const pay=e=>e.hours*RATE;
+
+function weekBounds(){
+  const now=new Date(new Date().toLocaleString("en-US",{timeZone:"America/Los_Angeles"}));
+  const day=(now.getDay()+6)%7;
+  const mon=new Date(now); mon.setDate(now.getDate()-day); mon.setHours(0,0,0,0);
+  const sun=new Date(mon); sun.setDate(mon.getDate()+6); sun.setHours(23,59,59,999);
+  const iso=d=>d.toISOString().slice(0,10);
+  return [iso(mon),iso(sun)];
+}
+function sums(list){
+  const s={SEDA:0,Foodie:0,Festival:0,$:0};
+  list.forEach(e=>{s[e.stream]=(s[e.stream]||0)+e.hours; s.$+=pay(e);});
+  return s;
+}
+function statHTML(s){
+  return `
+  <div class="stat"><div class="lbl">SEDA</div><div class="val">${s.SEDA||0}h</div><div class="det">${fmt$(s.SEDA*RATE)}</div></div>
+  <div class="stat"><div class="lbl">Foodie</div><div class="val">${s.Foodie||0}h</div><div class="det">${fmt$(s.Foodie*RATE)}</div></div>
+  <div class="stat"><div class="lbl">Festival</div><div class="val">${s.Festival||0}h</div><div class="det">${fmt$(s.Festival*RATE)}</div></div>
+  <div class="stat" style="background:var(--hl)"><div class="lbl">Billable total</div><div class="val">${fmt$(s.$)}</div><div class="det">at $${RATE}/hr</div></div>`;
+}
+
+function render(){
+  // payroll summary — Sahar only
+  const sahar=ENTRIES.filter(e=>e.person==="Sahar");
+  const owed=sahar.filter(e=>!e.paid).reduce((a,e)=>a+pay(e),0);
+  const paidToDate=sahar.filter(e=>e.paid).reduce((a,e)=>a+pay(e),0);
+  const allTime=sahar.reduce((a,e)=>a+pay(e),0);
+  const owedHrs=sahar.filter(e=>!e.paid).reduce((a,e)=>a+e.hours,0);
+  const unpaidCount=sahar.filter(e=>!e.paid).length;
+  $("paySummary").innerHTML=`
+    <div class="stat owed"><div class="lbl">Currently owed</div><div class="val">${fmt$(owed)}</div><div class="det">${owedHrs}h unpaid</div></div>
+    <div class="stat paid"><div class="lbl">Paid to date</div><div class="val">${fmt$(paidToDate)}</div><div class="det">already paid out</div></div>
+    <div class="stat"><div class="lbl">All-time earned</div><div class="val">${fmt$(allTime)}</div><div class="det">owed + paid</div></div>
+    <div class="stat"><div class="lbl">Unpaid entries</div><div class="val">${unpaidCount}</div><div class="det">awaiting payment</div></div>`;
+  $("payHint").textContent = unpaidCount
+    ? `stamps ${unpaidCount} unpaid ${unpaidCount===1?'entry':'entries'} (${fmt$(owed)}) as paid today`
+    : "nothing outstanding — all caught up";
+
+  // weekly
+  const [m,s]=weekBounds();
+  $("weekSummary").innerHTML=statHTML(sums(ENTRIES.filter(e=>e.date>=m&&e.date<=s)));
+
+  // table
+  const fp=$("filterPerson").value, fs=$("filterStream").value, fpaid=$("filterPaid").value;
+  const list=[...ENTRIES]
+    .filter(e=>(!fp||e.person===fp)&&(!fs||e.stream===fs)&&(!fpaid||(fpaid==="paid"?e.paid:!e.paid)))
+    .sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt));
+  $("tbody").innerHTML=list.map(e=>`<tr>
+    <td>${e.date}</td><td>${e.person}</td>
+    <td><span class="pill ${e.stream}">${e.stream}</span></td>
+    <td>${e.hours}</td>
+    <td>${fmt$(pay(e))}</td>
+    <td><span class="paytag ${e.paid?'ispaid':'unpaid'}" onclick="togglePaid('${e.id}')" title="${e.paid?('Paid '+(e.paidDate||'')):'Click to mark paid'}">${e.paid?'Paid':'Unpaid'}</span></td>
+    <td>${(e.note||"").replace(/</g,"&lt;")}</td>
+    <td style="white-space:nowrap">
+      <button class="btn-ghost btn-sm" onclick="startEdit('${e.id}')">Edit</button>
+      <button class="btn-ghost btn-sm" style="color:var(--guava)" onclick="del('${e.id}')">✕</button>
+    </td></tr>`).join("");
+  $("empty").style.display=list.length?"none":"block";
+}
+
+async function addEntry(){
+  const h=parseFloat($("fHours").value);
+  if(!$("fDate").value||!(h>0)) return toast("Add a date and hours");
+  const entry={id:editingId||uid(),date:$("fDate").value,person:$("fPerson").value,
+    stream:$("fStream").value,hours:h,note:$("fNote").value.trim(),
+    createdAt:new Date().toISOString()};
+  try{
+    ENTRIES=await api("/api/hours",{method:editingId?"PUT":"POST",body:JSON.stringify(entry)});
+    toast(editingId?"Entry updated":"Logged");
+    editingId=null; $("fHours").value=""; $("fNote").value="";
+    document.querySelector('#fStream').closest('.card').querySelector('button.btn-jade').textContent="Add";
+    render();
+  }catch(e){offline();}
+}
+function startEdit(id){
+  const e=ENTRIES.find(x=>x.id===id); if(!e)return;
+  editingId=id; $("fDate").value=e.date; $("fPerson").value=e.person;
+  $("fStream").value=e.stream; $("fHours").value=e.hours; $("fNote").value=e.note||"";
+  document.querySelector('#fStream').closest('.card').querySelector('button.btn-jade').textContent="Save edit";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+async function del(id){
+  if(!confirm("Delete this entry?"))return;
+  try{ENTRIES=await api("/api/hours",{method:"DELETE",body:JSON.stringify({id})});render();toast("Deleted");}
+  catch(e){offline();}
+}
+async function togglePaid(id){
+  const e=ENTRIES.find(x=>x.id===id); if(!e)return;
+  try{
+    ENTRIES=await api("/api/hours",{method:"PUT",body:JSON.stringify({id,paid:!e.paid})});
+    render(); toast(!e.paid?"Marked paid":"Marked unpaid");
+  }catch(err){offline();}
+}
+async function markAllPaid(){
+  const sahar=ENTRIES.filter(e=>e.person==="Sahar"&&!e.paid);
+  if(!sahar.length) return toast("Nothing outstanding");
+  const total=sahar.reduce((a,e)=>a+pay(e),0);
+  if(!confirm(`Mark ${sahar.length} unpaid entr${sahar.length===1?'y':'ies'} (${fmt$(total)}) as paid today?\n\nThis is your record that Sahar has been paid for these hours.`))return;
+  try{
+    ENTRIES=await api("/api/markpaid",{method:"POST",body:JSON.stringify({person:"Sahar"})});
+    render(); toast(`Marked paid — ${fmt$(total)}`);
+  }catch(e){offline();}
+}
+function copyWeekly(){
+  const [m,s]=weekBounds();
+  const wk=ENTRIES.filter(e=>e.date>=m&&e.date<=s&&e.person==="Sahar");
+  const sm=sums(wk);
+  const txt=`KUKU hours — week of ${m}
+SEDA: ${sm.SEDA||0}h · Foodie: ${sm.Foodie||0}h · Festival: ${sm.Festival||0}h
+Billable: ${fmt$(sm.$)} at $${RATE}/hr`;
+  navigator.clipboard.writeText(txt).then(()=>toast("Summary copied — paste to Artin"));
+}
+function exportCSV(){
+  const rows=[["date","person","stream","hours","billable_$","paid","paid_date","note"]];
+  [...ENTRIES].sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>rows.push([e.date,e.person,e.stream,e.hours,pay(e).toFixed(2),e.paid?"paid":"unpaid",e.paidDate||"",(e.note||"").replace(/"/g,'""')]));
+  const csv=rows.map(r=>r.map(v=>`"${v}"`).join(",")).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="kuku-hours.csv"; a.click();
+}
+function offline(){$("offline").classList.add("show");}
+function showPin(err){$("pinGate").classList.add("show");$("pinErr").style.display=err&&PIN!==null?"block":"none";$("pinInput").focus();}
+async function submitPin(){PIN=$("pinInput").value;$("pinGate").classList.remove("show");await load();}
+$("pinInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")submitPin();});
+async function load(){
+  try{
+    ENTRIES=await api("/api/hours");
+    $("offline").classList.remove("show");
+    render();
+  }catch(e){
+    if(String(e).includes("unauthorized")) return;
+    offline(); render();
+  }
+}
+$("fDate").value=todayLA();
+load();
+</script>
+</body>
+</html>
